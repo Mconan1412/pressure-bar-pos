@@ -2,42 +2,45 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Pressure Bar POS</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #fff; min-height: 100vh; }
-        .header { background: #16213e; padding: 20px; text-align: center; border-bottom: 2px solid #e94560; }
-        .header h1 { color: #e94560; font-size: 28px; }
-        .header p { color: #888; font-size: 14px; }
-        .container { display: flex; height: calc(100vh - 80px); }
-        .menu-section { flex: 1; padding: 20px; overflow-y: auto; }
-        .order-section { width: 350px; background: #16213e; padding: 20px; border-left: 2px solid #e94560; }
-        .category-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        .cat-btn { padding: 10px 20px; background: #0f3460; border: none; color: #fff; border-radius: 8px; cursor: pointer; font-size: 14px; }
-        .cat-btn.active { background: #e94560; }
-        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; }
-        .menu-item { background: #0f3460; padding: 15px; border-radius: 12px; text-align: center; cursor: pointer; transition: transform 0.2s; }
-        .menu-item:hover { transform: scale(1.05); background: #e94560; }
-        .menu-item h3 { font-size: 16px; margin-bottom: 5px; }
-        .menu-item .price { color: #4ade80; font-size: 18px; font-weight: bold; }
-        .order-header { font-size: 18px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #333; }
-        .order-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #333; }
-        .order-item .qty { width: 30px; text-align: center; }
-        .order-item .total { width: 80px; text-align: right; color: #4ade80; }
-        .order-item .remove { color: #e94560; cursor: pointer; width: 20px; }
-        .order-total { margin-top: 20px; padding-top: 15px; border-top: 2px solid #e94560; }
-        .order-total .total-label { font-size: 20px; }
-        .order-total .total-amount { font-size: 28px; color: #4ade80; font-weight: bold; }
-        .btn { width: 100%; padding: 15px; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; margin-top: 10px; }
-        .btn-pay { background: #4ade80; color: #1a1a2e; font-weight: bold; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #fff; min-height: 100vh; overflow-x: hidden; }
+        .header { background: #16213e; padding: 12px; text-align: center; border-bottom: 2px solid #e94560; position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+        .header h1 { color: #e94560; font-size: 20px; }
+        .header p { color: #888; font-size: 12px; }
+        .main { padding-top: 70px; padding-bottom: 200px; }
+        .order-section { background: #16213e; padding: 15px; border-top: 2px solid #e94560; position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; }
+        .order-header { font-size: 16px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; }
+        .order-list { max-height: 120px; overflow-y: auto; margin-bottom: 10px; }
+        .order-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #333; font-size: 14px; }
+        .order-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .order-item .qty { width: 35px; text-align: center; color: #4ade80; }
+        .order-item .remove { color: #e94560; cursor: pointer; width: 25px; text-align: center; }
+        .order-total { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 2px solid #e94560; }
+        .order-total .label { font-size: 16px; }
+        .order-total .amount { font-size: 24px; color: #4ade80; font-weight: bold; }
+        .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+        .btn { flex: 1; padding: 12px 8px; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: bold; }
+        .btn-pay { background: #4ade80; color: #1a1a2e; }
         .btn-clear { background: #e94560; color: #fff; }
         .btn-print { background: #0f3460; color: #fff; }
-        .add-item-form { background: #0f3460; padding: 15px; border-radius: 10px; margin-bottom: 20px; }
-        .add-item-form h3 { margin-bottom: 10px; }
-        .add-item-form input { width: 100%; padding: 10px; margin-bottom: 10px; border: none; border-radius: 5px; }
-        .add-item-form button { width: 100%; padding: 10px; background: #4ade80; border: none; border-radius: 5px; cursor: pointer; }
-        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #4ade80; color: #1a1a2e; padding: 15px 30px; border-radius: 10px; font-weight: bold; display: none; }
+        .menu-section { padding: 10px; }
+        .add-item-form { background: #0f3460; padding: 12px; border-radius: 10px; margin-bottom: 15px; }
+        .add-item-form h3 { margin-bottom: 8px; font-size: 14px; }
+        .add-item-form input { width: 100%; padding: 10px; margin-bottom: 8px; border: none; border-radius: 5px; font-size: 14px; }
+        .add-item-form button { width: 100%; padding: 10px; background: #4ade80; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: bold; }
+        .category-tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .cat-btn { padding: 8px 14px; background: #0f3460; border: none; color: #fff; border-radius: 20px; cursor: pointer; font-size: 13px; }
+        .cat-btn.active { background: #e94560; }
+        .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .menu-item { background: #0f3460; padding: 12px 8px; border-radius: 10px; text-align: center; cursor: pointer; transition: transform 0.1s; min-height: 70px; display: flex; flex-direction: column; justify-content: center; }
+        .menu-item:active { transform: scale(0.95); background: #e94560; }
+        .menu-item h3 { font-size: 13px; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .menu-item .price { color: #4ade80; font-size: 16px; font-weight: bold; }
+        .toast { position: fixed; bottom: 220px; left: 50%; transform: translateX(-50%); background: #4ade80; color: #1a1a2e; padding: 12px 24px; border-radius: 8px; font-weight: bold; display: none; z-index: 200; font-size: 14px; }
+        .empty-msg { text-align: center; color: #666; padding: 20px; font-size: 14px; }
     </style>
 </head>
 <body>
@@ -45,28 +48,35 @@
         <h1>☕ Pressure Bar POS</h1>
         <p>Manual Espresso & Beer</p>
     </div>
-    <div class="container">
+    <div class="main">
         <div class="menu-section">
             <div class="add-item-form">
                 <h3>➕ เพิ่มสินค้าใหม่</h3>
                 <input type="text" id="newName" placeholder="ชื่อสินค้า">
                 <input type="number" id="newPrice" placeholder="ราคา">
-                <input type="text" id="newCat" placeholder="หมวดหมู่ (เช่น กาแฟ, เบียร์, ขนม)">
+                <input type="text" id="newCat" placeholder="หมวดหมู่">
                 <button onclick="addItem()">เพิ่ม</button>
             </div>
             <div class="category-tabs" id="cats"></div>
             <div class="menu-grid" id="menu"></div>
         </div>
-        <div class="order-section">
-            <div class="order-header">🛒 ออร์เดอร์ปัจจุบัน</div>
-            <div id="orderList"></div>
-            <div class="order-total">
-                <div class="total-label">รวมทั้งสิ้น:</div>
-                <div class="total-amount" id="totalAmount">฿0</div>
-            </div>
-            <button class="btn btn-pay" onclick="pay()">💳 ชำระเงิน</button>
-            <button class="btn btn-clear" onclick="clearOrder()">🗑️ ล้างออร์เดอร์</button>
-            <button class="btn btn-print" onclick="printReceipt()">🖨️ พิมพ์ใบเสร็จ</button>
+    </div>
+    <div class="order-section">
+        <div class="order-header">
+            <span>🛒 ออร์เดอร์</span>
+            <span id="itemCount">0 ชิ้น</span>
+        </div>
+        <div class="order-list" id="orderList">
+            <div class="empty-msg">ยังไม่มีรายการ</div>
+        </div>
+        <div class="order-total">
+            <span class="label">รวม:</span>
+            <span class="amount" id="totalAmount">฿0</span>
+        </div>
+        <div class="btn-row">
+            <button class="btn btn-pay" onclick="pay()">💳 จ่าย</button>
+            <button class="btn btn-clear" onclick="clearOrder()">🗑️ ล้าง</button>
+            <button class="btn btn-print" onclick="printReceipt()">🖨️ พิมพ์</button>
         </div>
     </div>
     <div class="toast" id="toast">เพิ่มสินค้าแล้ว!</div>
@@ -77,13 +87,13 @@
             {name: 'ลาเต้', price: 55, cat: 'กาแฟ'},
             {name: 'คาปูชิโน', price: 60, cat: 'กาแฟ'},
             {name: 'มอคคา', price: 60, cat: 'กาแฟ'},
-            {name: 'ลิมอนโซดา', price: 50, cat: 'เครื่องดื่มเย็น'},
-            {name: 'โซดามะนาว', price: 45, cat: 'เครื่องดื่มเย็น'},
-            {name: 'สตรอว์เบอร์รี่ปั่น', price: 70, cat: 'เครื่องดื่มเย็น'},
-            {name: 'แอลมอลต์เบียร์', price: 90, cat: 'เบียร์'},
+            {name: 'ลิมอนโซดา', price: 50, cat: 'เย็น'},
+            {name: 'โซดามะนาว', price: 45, cat: 'เย็น'},
+            {name: 'สตรอว์เบอร์รี่', price: 70, cat: 'เย็น'},
+            {name: 'แอลมอลต์', price: 90, cat: 'เบียร์'},
             {name: 'ลาเกอร์', price: 80, cat: 'เบียร์'},
             {name: 'ช็อกโลต', price: 55, cat: 'ขนม'},
-            {name: 'เค้กวานิลลา', price: 60, cat: 'ขนม'}
+            {name: 'เค้ก', price: 60, cat: 'ขนม'}
         ];
         var order = [];
         function saveMenu() { localStorage.setItem('menu', JSON.stringify(menu)); }
@@ -119,16 +129,19 @@
         }
         function removeOrder(name) { order = order.filter(function(i){return i.name !== name;}); renderOrder(); }
         function renderOrder() {
-            document.getElementById('orderList').innerHTML = order.map(function(i){return '<div class="order-item"><span class="remove" onclick="removeOrder(\''+i.name.replace(/'/g,"\\'")+'\')">✕</span><span class="qty">'+i.qty+'x</span><span>'+i.name+'</span><span class="total">฿'+(i.price*i.qty)+'</span></div>';}).join('');
             var total = order.reduce(function(s,i){return s+i.price*i.qty;},0);
+            var count = order.reduce(function(s,i){return s+i.qty;},0);
+            document.getElementById('itemCount').innerText = count + ' ชิ้น';
+            if (order.length === 0) {
+                document.getElementById('orderList').innerHTML = '<div class="empty-msg">ยังไม่มีรายการ</div>';
+            } else {
+                document.getElementById('orderList').innerHTML = order.map(function(i){return '<div class="order-item"><span class="remove" onclick="removeOrder(\''+i.name.replace(/'/g,"\\'")+'\')">✕</span><span class="name">'+i.name+'</span><span class="qty">x'+i.qty+'</span></div>';}).join('');
+            }
             document.getElementById('totalAmount').innerText = '฿'+total;
         }
         function pay() {
             var total = order.reduce(function(s,i){return s+i.price*i.qty;},0);
-            if (total > 0) {
-                alert('ชำระเงิน ฿'+total+' เรียบร้อย!');
-                clearOrder();
-            }
+            if (total > 0) { alert('ชำระเงิน ฿'+total+' เรียบร้อย!'); clearOrder(); }
         }
         function clearOrder() { order = []; renderOrder(); }
         function printReceipt() {
@@ -146,6 +159,7 @@
         }
         renderCats();
         renderMenu();
+        renderOrder();
     </script>
 </body>
 </html>
