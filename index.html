@@ -14,7 +14,7 @@
         .order-section { background: #16213e; padding: 15px; border-top: 2px solid #e94560; position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; }
         .order-header { font-size: 16px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; }
         .order-list { max-height: 120px; overflow-y: auto; margin-bottom: 10px; }
-        .order-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #333; font-size: 14px; }
+        .order-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #333; font-size: 14px; align-items: center; }
         .order-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .order-item .qty { width: 35px; text-align: center; color: #4ade80; }
         .order-item .remove { color: #e94560; cursor: pointer; width: 25px; text-align: center; }
@@ -27,20 +27,35 @@
         .btn-clear { background: #e94560; color: #fff; }
         .btn-print { background: #0f3460; color: #fff; }
         .menu-section { padding: 10px; }
-        .add-item-form { background: #0f3460; padding: 12px; border-radius: 10px; margin-bottom: 15px; }
-        .add-item-form h3 { margin-bottom: 8px; font-size: 14px; }
-        .add-item-form input { width: 100%; padding: 10px; margin-bottom: 8px; border: none; border-radius: 5px; font-size: 14px; }
-        .add-item-form button { width: 100%; padding: 10px; background: #4ade80; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: bold; }
         .category-tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
         .cat-btn { padding: 8px 14px; background: #0f3460; border: none; color: #fff; border-radius: 20px; cursor: pointer; font-size: 13px; }
         .cat-btn.active { background: #e94560; }
         .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .menu-item { background: #0f3460; padding: 12px 8px; border-radius: 10px; text-align: center; cursor: pointer; transition: transform 0.1s; min-height: 70px; display: flex; flex-direction: column; justify-content: center; }
-        .menu-item:active { transform: scale(0.95); background: #e94560; }
+        .menu-item { background: #0f3460; padding: 12px 8px; border-radius: 10px; text-align: center; cursor: pointer; transition: transform 0.1s; min-height: 70px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+        .menu-item:active { transform: scale(0.95); }
+        .menu-item .edit-btn { position: absolute; top: 5px; right: 5px; background: #e94560; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; line-height: 20px; }
         .menu-item h3 { font-size: 13px; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .menu-item .price { color: #4ade80; font-size: 16px; font-weight: bold; }
         .toast { position: fixed; bottom: 220px; left: 50%; transform: translateX(-50%); background: #4ade80; color: #1a1a2e; padding: 12px 24px; border-radius: 8px; font-weight: bold; display: none; z-index: 200; font-size: 14px; }
         .empty-msg { text-align: center; color: #666; padding: 20px; font-size: 14px; }
+        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 300; display: none; justify-content: center; align-items: center; }
+        .modal.show { display: flex; }
+        .modal-content { background: #16213e; padding: 20px; border-radius: 15px; width: 90%; max-width: 350px; border: 2px solid #e94560; }
+        .modal h3 { margin-bottom: 15px; font-size: 18px; text-align: center; }
+        .modal input { width: 100%; padding: 12px; margin-bottom: 10px; border: none; border-radius: 8px; font-size: 16px; }
+        .modal-row { display: flex; gap: 10px; }
+        .modal-row button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; }
+        .modal-row .btn-save { background: #4ade80; color: #1a1a2e; }
+        .modal-row .btn-cancel { background: #555; color: #fff; }
+        .modal-row .btn-del { background: #e94560; color: #fff; }
+        .modal-list { max-height: 300px; overflow-y: auto; margin-bottom: 15px; }
+        .modal-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #0f3460; border-radius: 8px; margin-bottom: 8px; }
+        .modal-item .info { flex: 1; }
+        .modal-item .name { font-size: 16px; }
+        .modal-item .cat { font-size: 12px; color: #888; }
+        .modal-item .price { color: #4ade80; font-weight: bold; margin-right: 10px; }
+        .modal-item .edit { background: #e94560; padding: 5px 10px; border-radius: 5px; font-size: 12px; cursor: pointer; }
+        .fab { position: fixed; bottom: 220px; right: 15px; width: 50px; height: 50px; background: #e94560; border-radius: 50%; font-size: 30px; text-align: center; line-height: 50px; z-index: 150; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
     </style>
 </head>
 <body>
@@ -50,17 +65,11 @@
     </div>
     <div class="main">
         <div class="menu-section">
-            <div class="add-item-form">
-                <h3>➕ เพิ่มสินค้าใหม่</h3>
-                <input type="text" id="newName" placeholder="ชื่อสินค้า">
-                <input type="number" id="newPrice" placeholder="ราคา">
-                <input type="text" id="newCat" placeholder="หมวดหมู่">
-                <button onclick="addItem()">เพิ่ม</button>
-            </div>
             <div class="category-tabs" id="cats"></div>
             <div class="menu-grid" id="menu"></div>
         </div>
     </div>
+    <div class="fab" onclick="showAddModal()">➕</div>
     <div class="order-section">
         <div class="order-header">
             <span>🛒 ออร์เดอร์</span>
@@ -80,6 +89,34 @@
         </div>
     </div>
     <div class="toast" id="toast">เพิ่มสินค้าแล้ว!</div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">➕ เพิ่มสินค้า</h3>
+            <input type="hidden" id="editIndex" value="-1">
+            <input type="text" id="newName" placeholder="ชื่อสินค้า">
+            <input type="number" id="newPrice" placeholder="ราคา">
+            <input type="text" id="newCat" placeholder="หมวดหมู่">
+            <div class="modal-row">
+                <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+                <button class="btn-save" onclick="saveItem()">💾 บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Menu Modal -->
+    <div class="modal" id="manageModal">
+        <div class="modal-content">
+            <h3>📋 จัดการเมนู</h3>
+            <div class="modal-list" id="menuList"></div>
+            <div class="modal-row">
+                <button class="btn-cancel" onclick="closeManageModal()">ปิด</button>
+                <button class="btn-save" onclick="showAddModal()">➕ เพิ่ม</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         var menu = JSON.parse(localStorage.getItem('menu')) || [
             {name: 'เอสเปรสโซ', price: 45, cat: 'กาแฟ'},
@@ -99,28 +136,14 @@
         function saveMenu() { localStorage.setItem('menu', JSON.stringify(menu)); }
         function renderCats() {
             var cats = [...new Set(menu.map(function(i){return i.cat;}))];
-            document.getElementById('cats').innerHTML = '<button class="cat-btn active" onclick="filterCat(\'all\')">ทั้งหมด</button>' + cats.map(function(c){return '<button class="cat-btn" onclick="filterCat(\''+c+'\')">'+c+'</button>';}).join('');
+            document.getElementById('cats').innerHTML = '<button class="cat-btn active" onclick="filterCat(\'all\')">ทั้งหมด</button>' + cats.map(function(c){return '<button class="cat-btn" onclick="filterCat(\''+c+'\')">'+c+'</button>';}).join('') + '<button class="cat-btn" onclick="showManageModal()">⚙️</button>';
         }
         function renderMenu(cat) {
             if (!cat) cat = 'all';
             var items = cat === 'all' ? menu : menu.filter(function(i){return i.cat === cat;});
-            document.getElementById('menu').innerHTML = items.map(function(i){return '<div class="menu-item" onclick="addOrder(\''+i.name.replace(/'/g,"\\'")+'\','+i.price+')"><h3>'+i.name+'</h3><div class="price">฿'+i.price+'</div></div>';}).join('');
+            document.getElementById('menu').innerHTML = items.map(function(i, idx){return '<div class="menu-item" onclick="addOrder(\''+i.name.replace(/'/g,"\\'")+'\','+i.price+')"><div class="edit-btn" onclick="event.stopPropagation(); editItem('+idx+')">✎</div><h3>'+i.name+'</h3><div class="price">฿'+i.price+'</div></div>';}).join('');
         }
         function filterCat(c) { renderMenu(c); }
-        function addItem() {
-            var name = document.getElementById('newName').value;
-            var price = parseInt(document.getElementById('newPrice').value);
-            var cat = document.getElementById('newCat').value || 'อื่นๆ';
-            if (name && price) {
-                menu.push({name: name, price: price, cat: cat});
-                saveMenu();
-                renderCats();
-                renderMenu();
-                document.getElementById('newName').value = '';
-                document.getElementById('newPrice').value = '';
-                showToast('เพิ่ม ' + name + ' แล้ว!');
-            }
-        }
         function addOrder(name, price) {
             var exist = order.find(function(i){return i.name === name;});
             if (exist) { exist.qty++; }
@@ -156,6 +179,63 @@
             t.innerText = msg;
             t.style.display = 'block';
             setTimeout(function(){t.style.display = 'none';},2000);
+        }
+        function showAddModal(idx) {
+            if (idx !== undefined) {
+                document.getElementById('modalTitle').innerText = '✎ แก้ไขสินค้า';
+                document.getElementById('editIndex').value = idx;
+                document.getElementById('newName').value = menu[idx].name;
+                document.getElementById('newPrice').value = menu[idx].price;
+                document.getElementById('newCat').value = menu[idx].cat;
+            } else {
+                document.getElementById('modalTitle').innerText = '➕ เพิ่มสินค้า';
+                document.getElementById('editIndex').value = -1;
+                document.getElementById('newName').value = '';
+                document.getElementById('newPrice').value = '';
+                document.getElementById('newCat').value = '';
+            }
+            document.getElementById('addModal').classList.add('show');
+        }
+        function editItem(idx) { showAddModal(idx); }
+        function closeModal() { document.getElementById('addModal').classList.remove('show'); }
+        function saveItem() {
+            var idx = parseInt(document.getElementById('editIndex').value);
+            var name = document.getElementById('newName').value;
+            var price = parseInt(document.getElementById('newPrice').value);
+            var cat = document.getElementById('newCat').value || 'อื่นๆ';
+            if (name && price) {
+                if (idx >= 0) {
+                    menu[idx] = {name: name, price: price, cat: cat};
+                    showToast('แก้ไข ' + name + ' แล้ว!');
+                } else {
+                    menu.push({name: name, price: price, cat: cat});
+                    showToast('เพิ่ม ' + name + ' แล้ว!');
+                }
+                saveMenu();
+                renderCats();
+                renderMenu();
+                closeModal();
+                closeManageModal();
+            }
+        }
+        function deleteItem(idx) {
+            if (confirm('ลบ ' + menu[idx].name + '?')) {
+                var name = menu[idx].name;
+                menu.splice(idx, 1);
+                saveMenu();
+                renderCats();
+                renderMenu();
+                renderManageMenu();
+                showToast('ลบ ' + name + ' แล้ว!');
+            }
+        }
+        function showManageModal() {
+            renderManageMenu();
+            document.getElementById('manageModal').classList.add('show');
+        }
+        function closeManageModal() { document.getElementById('manageModal').classList.remove('show'); }
+        function renderManageMenu() {
+            document.getElementById('menuList').innerHTML = menu.map(function(i, idx){return '<div class="modal-item"><span class="price">฿'+i.price+'</span><div class="info"><div class="name">'+i.name+'</div><div class="cat">'+i.cat+'</div></div><span class="edit" onclick="deleteItem('+idx+')">🗑️</span><span class="edit" onclick="editItem('+idx+')">✎</span></div>';}).join('');
         }
         renderCats();
         renderMenu();
