@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pressure Bar POS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #fff; min-height: 100vh; }
+        .header { background: #16213e; padding: 20px; text-align: center; border-bottom: 2px solid #e94560; }
+        .header h1 { color: #e94560; font-size: 28px; }
+        .header p { color: #888; font-size: 14px; }
+        .container { display: flex; height: calc(100vh - 80px); }
+        .menu-section { flex: 1; padding: 20px; overflow-y: auto; }
+        .order-section { width: 350px; background: #16213e; padding: 20px; border-left: 2px solid #e94560; }
+        .category-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .cat-btn { padding: 10px 20px; background: #0f3460; border: none; color: #fff; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .cat-btn.active { background: #e94560; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; }
+        .menu-item { background: #0f3460; padding: 15px; border-radius: 12px; text-align: center; cursor: pointer; transition: transform 0.2s; }
+        .menu-item:hover { transform: scale(1.05); background: #e94560; }
+        .menu-item h3 { font-size: 16px; margin-bottom: 5px; }
+        .menu-item .price { color: #4ade80; font-size: 18px; font-weight: bold; }
+        .order-header { font-size: 18px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #333; }
+        .order-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #333; }
+        .order-item .qty { width: 30px; text-align: center; }
+        .order-item .total { width: 80px; text-align: right; color: #4ade80; }
+        .order-item .remove { color: #e94560; cursor: pointer; width: 20px; }
+        .order-total { margin-top: 20px; padding-top: 15px; border-top: 2px solid #e94560; }
+        .order-total .total-label { font-size: 20px; }
+        .order-total .total-amount { font-size: 28px; color: #4ade80; font-weight: bold; }
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        .btn-pay { background: #4ade80; color: #1a1a2e; font-weight: bold; }
+        .btn-clear { background: #e94560; color: #fff; }
+        .btn-print { background: #0f3460; color: #fff; }
+        .add-item-form { background: #0f3460; padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .add-item-form h3 { margin-bottom: 10px; }
+        .add-item-form input { width: 100%; padding: 10px; margin-bottom: 10px; border: none; border-radius: 5px; }
+        .add-item-form button { width: 100%; padding: 10px; background: #4ade80; border: none; border-radius: 5px; cursor: pointer; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #4ade80; color: #1a1a2e; padding: 15px 30px; border-radius: 10px; font-weight: bold; display: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>☕ Pressure Bar POS</h1>
+        <p>Manual Espresso & Beer</p>
+    </div>
+    <div class="container">
+        <div class="menu-section">
+            <div class="add-item-form">
+                <h3>➕ เพิ่มสินค้าใหม่</h3>
+                <input type="text" id="newName" placeholder="ชื่อสินค้า">
+                <input type="number" id="newPrice" placeholder="ราคา">
+                <input type="text" id="newCat" placeholder="หมวดหมู่ (เช่น กาแฟ, เบียร์, ขนม)">
+                <button onclick="addItem()">เพิ่ม</button>
+            </div>
+            <div class="category-tabs" id="cats"></div>
+            <div class="menu-grid" id="menu"></div>
+        </div>
+        <div class="order-section">
+            <div class="order-header">🛒 ออร์เดอร์ปัจจุบัน</div>
+            <div id="orderList"></div>
+            <div class="order-total">
+                <div class="total-label">รวมทั้งสิ้น:</div>
+                <div class="total-amount" id="totalAmount">฿0</div>
+            </div>
+            <button class="btn btn-pay" onclick="pay()">💳 ชำระเงิน</button>
+            <button class="btn btn-clear" onclick="clearOrder()">🗑️ ล้างออร์เดอร์</button>
+            <button class="btn btn-print" onclick="printReceipt()">🖨️ พิมพ์ใบเสร็จ</button>
+        </div>
+    </div>
+    <div class="toast" id="toast">เพิ่มสินค้าแล้ว!</div>
+    <script>
+        let menu = JSON.parse(localStorage.getItem('menu') || 'null') || [
+            {name: 'เอสเปรสโซ', price: 45, cat: 'กาแฟ'},
+            {name: 'อเมริกาโซน', price: 55, cat: 'กาแฟ'},
+            {name: 'ลาเต้', price: 55, cat: 'กาแฟ'},
+            {name: 'คาปูชิโน', price: 60, cat: 'กาแฟ'},
+            {name: 'มอคค่า', price: 60, cat: 'กาแฟ'},
+            {name: 'ลิมอนโซดา', price: 50, cat: 'เครื่องดื่มเย็น'},
+            {name: 'โซดามะนาว', price: 45, cat: 'เครื่องดื่มเย็น'},
+            {name: 'สตรอว์เบอร์รี่ปั่น', price: 70, cat: 'เครื่องดื่มเย็น'},
+            {name: 'แอลมอลต์เบียร์', price: 90, cat: 'เบียร์'},
+            {name: 'ลาเกอร์', price: 80, cat: 'เบียร์'},
+            {name: 'ช็อกโลต', price: 55, cat: 'ขนม'},
+            {name: 'เค้กวานิลลา', price: 60, cat: 'ขนม'}
+        ];
+        let order = [];
+        function saveMenu() { localStorage.setItem('menu', JSON.stringify(menu)); }
+        function renderCats() {
+            let cats = [...new Set(menu.map(function(i){return i.cat}))];
+            document.getElementById('cats').innerHTML = '<button class="cat-btn active" onclick="filterCat(\'all\')">ทั้งหมด</button>' + cats.map(function(c){return '<button class="cat-btn" onclick="filterCat(\''+c+'\')">'+c+'</button>'}).join('');
+        }
+        function renderMenu(cat) {
+            if (!cat) cat = 'all';
+            let items = cat === 'all' ? menu : menu.filter(function(i){return i.cat === cat});
+            document.getElementById('menu').innerHTML = items.map(function(i){return '<div class="menu-item" onclick="addOrder(\''+i.name.replace(/'/g,"\\'")+'\','+i.price+')"><h3>'+i.name+'</h3><div class="price">฿'+i.price+'</div></div>'}).join('');
+        }
+        function filterCat(c) { renderMenu(c); }
+        function addItem() {
+            let name = document.getElementById('newName').value;
+            let price = parseInt(document.getElementById('newPrice').value);
+            let cat = document.getElementById('newCat').value || 'อื่นๆ';
+            if (name && price) {
+                menu.push({name: name, price: price, cat: cat});
+                saveMenu();
+                renderCats();
+                renderMenu();
+                document.getElementById('newName').value = '';
+                document.getElementById('newPrice').value = '';
+                showToast('เพิ่ม ' + name + ' แล้ว!');
+            }
+        }
+        function addOrder(name, price) {
+            let exist = order.find(function(i){return i.name === name});
+            if (exist) { exist.qty++; }
+            else { order.push({name: name, price: price, qty: 1}); }
+            renderOrder();
+        }
+        function removeOrder(name) { order = order.filter(function(i){return i.name !== name}); renderOrder(); }
+        function renderOrder() {
+            document.getElementById('orderList').innerHTML = order.map(function(i){return '<div class="order-item"><span class="remove" onclick="removeOrder(\''+i.name.replace(/'/g,"\\'")+'\')">✕</span><span class="qty">'+i.qty+'x</span><span>'+i.name+'</span><span class="total">฿'+(i.price*i.qty)+'</span></div>'}).join('');
+            let total = order.reduce(function(s,i){return s+i.price*i.qty},0);
+            document.getElementById('totalAmount').innerText = '฿'+total;
+        }
+        function pay() {
+            let total = order.reduce(function(s,i){return s+i.price*i.qty},0);
+            if (total > 0) {
+                alert('ชำระเงิน ฿'+total+' เรียบร้อย!');
+                clearOrder();
+            }
+        }
+        function clearOrder() { order = []; renderOrder(); }
+        function printReceipt() {
+            let total = order.reduce(function(s,i){return s+i.price*i.qty},0);
+            let receipt = '==== Pressure Bar ====\n' + new Date().toLocaleString('th-TH') + '\n------------------------\n' + order.map(function(i){return i.qty+'x '+i.name+' .... ฿'+(i.price*i.qty)}).join('\n') + '\n------------------------\nรวม .............. ฿'+total+'\n==== ขอบคุณครับ ====';
+            let win = window.open('','','width=300,height=400');
+            win.document.write('<pre>'+receipt+'</pre>');
+            win.print();
+        }
+        function showToast(msg) {
+            let t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.display = 'block';
+            setTimeout(function(){t.style.display = 'none'},2000);
+        }
+        renderCats();
+        renderMenu();
+    </script>
+</body>
+</html>
