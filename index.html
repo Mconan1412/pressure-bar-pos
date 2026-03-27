@@ -71,12 +71,12 @@
     </div>
     <div class="toast" id="toast">เพิ่มสินค้าแล้ว!</div>
     <script>
-        let menu = JSON.parse(localStorage.getItem('menu') || 'null') || [
+        var menu = JSON.parse(localStorage.getItem('menu')) || [
             {name: 'เอสเปรสโซ', price: 45, cat: 'กาแฟ'},
             {name: 'อเมริกาโซน', price: 55, cat: 'กาแฟ'},
             {name: 'ลาเต้', price: 55, cat: 'กาแฟ'},
             {name: 'คาปูชิโน', price: 60, cat: 'กาแฟ'},
-            {name: 'มอคค่า', price: 60, cat: 'กาแฟ'},
+            {name: 'มอคคา', price: 60, cat: 'กาแฟ'},
             {name: 'ลิมอนโซดา', price: 50, cat: 'เครื่องดื่มเย็น'},
             {name: 'โซดามะนาว', price: 45, cat: 'เครื่องดื่มเย็น'},
             {name: 'สตรอว์เบอร์รี่ปั่น', price: 70, cat: 'เครื่องดื่มเย็น'},
@@ -85,22 +85,22 @@
             {name: 'ช็อกโลต', price: 55, cat: 'ขนม'},
             {name: 'เค้กวานิลลา', price: 60, cat: 'ขนม'}
         ];
-        let order = [];
+        var order = [];
         function saveMenu() { localStorage.setItem('menu', JSON.stringify(menu)); }
         function renderCats() {
-            let cats = [...new Set(menu.map(function(i){return i.cat}))];
-            document.getElementById('cats').innerHTML = '<button class="cat-btn active" onclick="filterCat(\'all\')">ทั้งหมด</button>' + cats.map(function(c){return '<button class="cat-btn" onclick="filterCat(\''+c+'\')">'+c+'</button>'}).join('');
+            var cats = [...new Set(menu.map(function(i){return i.cat;}))];
+            document.getElementById('cats').innerHTML = '<button class="cat-btn active" onclick="filterCat(\'all\')">ทั้งหมด</button>' + cats.map(function(c){return '<button class="cat-btn" onclick="filterCat(\''+c+'\')">'+c+'</button>';}).join('');
         }
         function renderMenu(cat) {
             if (!cat) cat = 'all';
-            let items = cat === 'all' ? menu : menu.filter(function(i){return i.cat === cat});
-            document.getElementById('menu').innerHTML = items.map(function(i){return '<div class="menu-item" onclick="addOrder(\''+i.name.replace(/'/g,"\\'")+'\','+i.price+')"><h3>'+i.name+'</h3><div class="price">฿'+i.price+'</div></div>'}).join('');
+            var items = cat === 'all' ? menu : menu.filter(function(i){return i.cat === cat;});
+            document.getElementById('menu').innerHTML = items.map(function(i){return '<div class="menu-item" onclick="addOrder(\''+i.name.replace(/'/g,"\\'")+'\','+i.price+')"><h3>'+i.name+'</h3><div class="price">฿'+i.price+'</div></div>';}).join('');
         }
         function filterCat(c) { renderMenu(c); }
         function addItem() {
-            let name = document.getElementById('newName').value;
-            let price = parseInt(document.getElementById('newPrice').value);
-            let cat = document.getElementById('newCat').value || 'อื่นๆ';
+            var name = document.getElementById('newName').value;
+            var price = parseInt(document.getElementById('newPrice').value);
+            var cat = document.getElementById('newCat').value || 'อื่นๆ';
             if (name && price) {
                 menu.push({name: name, price: price, cat: cat});
                 saveMenu();
@@ -112,19 +112,19 @@
             }
         }
         function addOrder(name, price) {
-            let exist = order.find(function(i){return i.name === name});
+            var exist = order.find(function(i){return i.name === name;});
             if (exist) { exist.qty++; }
             else { order.push({name: name, price: price, qty: 1}); }
             renderOrder();
         }
-        function removeOrder(name) { order = order.filter(function(i){return i.name !== name}); renderOrder(); }
+        function removeOrder(name) { order = order.filter(function(i){return i.name !== name;}); renderOrder(); }
         function renderOrder() {
-            document.getElementById('orderList').innerHTML = order.map(function(i){return '<div class="order-item"><span class="remove" onclick="removeOrder(\''+i.name.replace(/'/g,"\\'")+'\')">✕</span><span class="qty">'+i.qty+'x</span><span>'+i.name+'</span><span class="total">฿'+(i.price*i.qty)+'</span></div>'}).join('');
-            let total = order.reduce(function(s,i){return s+i.price*i.qty},0);
+            document.getElementById('orderList').innerHTML = order.map(function(i){return '<div class="order-item"><span class="remove" onclick="removeOrder(\''+i.name.replace(/'/g,"\\'")+'\')">✕</span><span class="qty">'+i.qty+'x</span><span>'+i.name+'</span><span class="total">฿'+(i.price*i.qty)+'</span></div>';}).join('');
+            var total = order.reduce(function(s,i){return s+i.price*i.qty;},0);
             document.getElementById('totalAmount').innerText = '฿'+total;
         }
         function pay() {
-            let total = order.reduce(function(s,i){return s+i.price*i.qty},0);
+            var total = order.reduce(function(s,i){return s+i.price*i.qty;},0);
             if (total > 0) {
                 alert('ชำระเงิน ฿'+total+' เรียบร้อย!');
                 clearOrder();
@@ -132,17 +132,17 @@
         }
         function clearOrder() { order = []; renderOrder(); }
         function printReceipt() {
-            let total = order.reduce(function(s,i){return s+i.price*i.qty},0);
-            let receipt = '==== Pressure Bar ====\n' + new Date().toLocaleString('th-TH') + '\n------------------------\n' + order.map(function(i){return i.qty+'x '+i.name+' .... ฿'+(i.price*i.qty)}).join('\n') + '\n------------------------\nรวม .............. ฿'+total+'\n==== ขอบคุณครับ ====';
-            let win = window.open('','','width=300,height=400');
+            var total = order.reduce(function(s,i){return s+i.price*i.qty;},0);
+            var receipt = '==== Pressure Bar ====\n' + new Date().toLocaleString('th-TH') + '\n------------------------\n' + order.map(function(i){return i.qty+'x '+i.name+' .... ฿'+(i.price*i.qty);}).join('\n') + '\n------------------------\nรวม .............. ฿'+total+'\n==== ขอบคุณครับ ====';
+            var win = window.open('','','width=300,height=400');
             win.document.write('<pre>'+receipt+'</pre>');
             win.print();
         }
         function showToast(msg) {
-            let t = document.getElementById('toast');
+            var t = document.getElementById('toast');
             t.innerText = msg;
             t.style.display = 'block';
-            setTimeout(function(){t.style.display = 'none'},2000);
+            setTimeout(function(){t.style.display = 'none';},2000);
         }
         renderCats();
         renderMenu();
